@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 
 namespace OrderFlow.Api.Exceptions
 {
@@ -27,6 +28,10 @@ namespace OrderFlow.Api.Exceptions
                 case NotFoundException:
                     message = exception.Message;
                     httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+                    break;
+                case DbUpdateConcurrencyException:
+                    message = "The record was changed by someone else. Reload and try again";
+                    httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
                     break;
                 default:
                     message = "An unexpected error occurred";

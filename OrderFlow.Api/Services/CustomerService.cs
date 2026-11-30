@@ -1,6 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using OrderFlow.Api.Common;
 using OrderFlow.Api.Data;
+using OrderFlow.Api.Exceptions;
 using OrderFlow.Api.Models;
 using System.ComponentModel.DataAnnotations;
 
@@ -18,9 +20,16 @@ namespace OrderFlow.Api.Services
         public async Task<Customer> CreateAsync(string name, string email, string address)
         {
             Customer newCustomer = new(name, address, email);
-
             _context.Customers.Add(newCustomer);
-            await _context.SaveChangesAsync();
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+            {
+                throw new DomainException("A customer with this email already exists");
+            }
 
             return newCustomer;
         }
