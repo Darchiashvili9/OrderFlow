@@ -112,5 +112,16 @@ namespace OrderFlow.Api.Tests.Models
             Assert.Throws<DomainException>(() => order.Cancel());
             Assert.Equal(OrderStatus.Done, order.Status);
         }
+
+        [Fact]
+        public void Constructor_SetsOrderDateInUtc()
+        {
+            var before = DateTime.UtcNow;
+            var order = new Order(new Customer("Ana", "Street 1", "a@b.de"));
+            var after = DateTime.UtcNow;
+
+            Assert.Equal(DateTimeKind.Utc, order.OrderDate.Kind);
+            Assert.InRange(order.OrderDate, before, after);
+        }
     }
 }

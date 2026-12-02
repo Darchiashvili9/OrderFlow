@@ -15,7 +15,7 @@ namespace OrderFlow.Api.Models
 
         public Order(Customer customer)
         {
-            this.OrderDate = DateTime.Now;
+            this.OrderDate = DateTime.UtcNow;
             this.Status = OrderStatus.Pending;
 
             if (customer != null)
